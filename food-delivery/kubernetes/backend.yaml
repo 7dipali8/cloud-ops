@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: foodexpress-backend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: foodexpress-backend
+  template:
+    metadata:
+      labels:
+        app: foodexpress-backend
+    spec:
+      nodeSelector:
+        foodexpress-dev: "true"
+      tolerations:
+        - key: "node-role.kubernetes.io/control-plane"
+          operator: "Exists"
+          effect: "NoSchedule"
+      containers:
+        - name: backend
+          image: foodexpress-backend:v2
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 5000
+          env:
+            - name: DB_HOST
+              value: "foodexpress-mysql"
+            - name: DB_USER
+              value: "root"
+            - name: DB_PASSWORD
+              value: "redhat"
+            - name: DB_NAME
+              value: "fooddelivery"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: foodexpress-backend
+spec:
+  selector:
+    app: foodexpress-backend
+  ports:
+    - port: 5000
+      targetPort: 5000
+  type: ClusterIP

@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: foodexpress-mysql
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: foodexpress-mysql
+  template:
+    metadata:
+      labels:
+        app: foodexpress-mysql
+    spec:
+      nodeSelector:
+        kubernetes.io/hostname: worker1
+      containers:
+        - name: mysql
+          image: mysql:8.4
+          ports:
+            - containerPort: 3306
+          env:
+            - name: MYSQL_ROOT_PASSWORD
+              value: "redhat"
+            - name: MYSQL_DATABASE
+              value: "fooddelivery"
+          volumeMounts:
+            - name: mysql-storage
+              mountPath: /var/lib/mysql
+      volumes:
+        - name: mysql-storage
+          persistentVolumeClaim:
+            claimName: foodexpress-mysql-pvc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: foodexpress-mysql
+spec:
+  selector:
+    app: foodexpress-mysql
+  ports:
+    - port: 3306
+      targetPort: 3306
